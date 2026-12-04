@@ -12,42 +12,42 @@ This project is the server part of the messenger, in which you can send messages
 
 2. **API for frontend interaction:**
 
-- Roouts for performing basic operations such as: registration, authorization, update, end of session, sending mail, new password.
+   - Roouts for performing basic operations such as: registration, authorization, update, end of session, sending mail, new password.
 
-  - `POST /auth/register` — registering a new user.
-  - `POST /auth/login` — user authorization.
-  - `POST /auth/logout` — log out of your account.
-  - `POST /auth/refresh` — session update.
+     - `POST /auth/register` — registering a new user.
+     - `POST /auth/login` — user authorization.
+     - `POST /auth/logout` — log out of your account.
+     - `POST /auth/refresh` — session update.
 
-- Roouts for performing basic operations with messages, such as: sending a message, receiving a list of messages, updating a message, deleting a message.
+   - Roouts for performing basic operations with messages, such as: sending a message, receiving a list of messages, updating a message, deleting a message.
 
-  - `POST /message/:toId` — adding a new message.
-  - `GET /message/:toId` — getting message list.
-  - `PATСH /message/:messageId` — update message.
-  - `DELETE /message/:messageId` — deleting a message.
-  - `GET /message/notifications` — getting notification list.
-  - `DELETE /message/notifications` — deleting a notification.
+     - `POST /message/:toId` — adding a new message.
+     - `GET /message/:toId` — getting message list.
+     - `PATСH /message/:messageId` — update message.
+     - `DELETE /message/:messageId` — deleting a message.
+     - `GET /message/notifications` — getting notification list.
+     - `DELETE /message/notifications` — deleting a notification.
 
-- Roouts to perform basic user operations, such as updating user data.
+   - Roouts to perform basic user operations, such as updating user data.
 
-  - `POST /user/:id` — updating user data.
-  - `GET /user/all` — get all users.
+     - `POST /user/:id` — updating user data.
+     - `GET /user/all` — get all users.
 
 3. **Safety:**
 
-   - Using HTTPS for Secure Connections.
-   - Encrypting user passwords using algorithms such as bcrypt.
-   - Password recovery via JWT token, which increases the security of data.
+   - Using `HTTPS` for Secure Connections.
+   - Encrypting user passwords using algorithms such as `bcrypt`.
+   - Password recovery via `JWT` token, which increases the security of data.
 
 ## Architecture
 
 1. **Database:**
 
-   - **MongoDB**
+   - `MongoDB`
    - Collections to store:
-     - **users**: user data.
-     - **message**: message data.
-     - **sessions**: data sessions.
+     - `users`: user data.
+     - `message`: message data.
+     - `sessions`: data sessions.
 
 2. **Storage in the cloud:**
 
@@ -58,9 +58,9 @@ This project is the server part of the messenger, in which you can send messages
    - Using middleware for user authentication, input validation, and error handling.
 
 4. **Technologies and tools:**
-   - **Node.js**: The server side runs on Node.js, which allows you to handle asynchronous requests and provides high performance.
-   - **Express.js**: Bridge for creating RESTful API, provides simple and convenient methods for routing requests.
-   - **Mongoose (для MongoDB)** to work with the database.
+   - `Node.js`: The server side runs on `Node.js`, which allows you to handle asynchronous requests and provides high performance.
+   - `Express.js`: Bridge for creating `RESTful API`, provides simple and convenient methods for routing requests.
+   - `Mongoose (для MongoDB)` to work with the database.
 
 ## Stages of development
 
@@ -84,28 +84,28 @@ This project is the server part of the messenger, in which you can send messages
 
 1. **Programming languages:**
 
-   - **JavaScript**
+   - `JavaScript`
 
 2. **Frameworks and Libraries:**
 
-   - **Node.js**
-   - **Express.js**
-   - **Mongoose**
-   - **bcrypt**
+   - `Node.js`
+   - `Express.js`
+   - `Mongoose`
+   - `bcrypt`
 
 3. **Database:**
 
-   - **MongoDB**
+   - `MongoDB`
 
 4. **Safety:**
 
-   - **HTTPS**
-     **bcrypt**
+   - `HTTPS`
+   - `bcrypt`
 
 5. **Other technologies:**
-   - **Git**
-   - **Cloudinary**
+   - `Git`
+   - `Cloudinary`
 
 ---
 
-The project is developing a server for sending messages through the API. It provides message storage in MongoDB, data updates and password recovery. For security, HTTPS, bcrypt and cloud storage of photos via Cloudinary are used. The project is focused on scalability, ease of integration and a high level of data protection.
+The project is developing a server for sending messages through the API. It provides message storage in `MongoDB`, data updates and password recovery. For security, `HTTPS`, `bcrypt` and cloud storage of photos via `Cloudinary` are used. The project is focused on scalability, ease of integration and a high level of data protection.
