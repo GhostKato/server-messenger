@@ -3,11 +3,10 @@ import {
   registerUser,
   refreshUsersSession,
   logoutUser,
+  loginUser,
 } from '../services/auth.js';
-import { loginUser } from '../services/auth.js';
-import { THIRTY_DAYS } from '../constants/index.js';
+import { THIRTY_DAYS, BASE_URL_USER_PHOTO } from '../constants/index.js';
 import { UsersCollection } from '../db/models/user.js';
-import { BASE_URL_USER_PHOTO } from '../constants/index.js';
 import { sendUserStatusToClients } from '../utils/socket.js';
 import { SessionsCollection } from '../db/models/session.js';
 
@@ -26,14 +25,16 @@ const setupSession = (res, session) => {
   });
 };
 
-
 export const registerUserController = async (req, res) => {
   const { name, email, password } = req.body;
 
   const photoUrl = BASE_URL_USER_PHOTO;
 
   if (!name || !email || !password) {
-    throw createHttpError(400, 'Missing required fields: name, email or password');
+    throw createHttpError(
+      400,
+      'Missing required fields: name, email or password',
+    );
   }
 
   await registerUser({ name, email, photo: photoUrl, password });
@@ -44,7 +45,6 @@ export const registerUserController = async (req, res) => {
   });
 };
 
-
 export const loginUserController = async (req, res) => {
   const { email, password } = req.body;
 
@@ -53,7 +53,11 @@ export const loginUserController = async (req, res) => {
   }
 
   const session = await loginUser({ email, password });
-  const user = await UsersCollection.findOne(session.userId);
+  const user = await UsersCollection.findById(session.userId);
+
+  if (!user) {
+    throw createHttpError(404, 'User not found');
+  }
 
   setupSession(res, session);
 
@@ -75,14 +79,13 @@ export const loginUserController = async (req, res) => {
   });
 };
 
-
 export const refreshUserSessionController = async (req, res) => {
   const session = await refreshUsersSession({
     sessionId: req.cookies.sessionId,
     refreshToken: req.cookies.refreshToken,
   });
 
-  const user = await UsersCollection.findOne({ _id: session.userId });
+  const user = await UsersCollection.findById(session.userId);
 
   if (!user) {
     throw createHttpError(404, 'User not found');
@@ -106,30 +109,31 @@ export const refreshUserSessionController = async (req, res) => {
   });
 };
 
-
 export const logoutUserController = async (req, res) => {
   const sessionId = req.cookies.sessionId;
-  const session = await SessionsCollection.findOne({ _id: sessionId });
-  await UsersCollection.updateOne({ _id: session.userId }, { status: "offline" });
-  sendUserStatusToClients(session.userId, "offline");
+
   if (sessionId) {
+    const session = await SessionsCollection.findById(sessionId);
+    if (session) {
+      await UsersCollection.updateOne(
+        { _id: session.userId },
+        { status: 'offline' },
+      );
+      sendUserStatusToClients(session.userId, 'offline');
+    }
     await logoutUser(sessionId);
   }
 
-  res.clearCookie("sessionId");
-  res.clearCookie("refreshToken");
+  res.clearCookie('sessionId', {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'None',
+  });
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'None',
+  });
 
   res.status(204).send();
 };
-
-
-
-
-
-
-
-
-
-
-
-
