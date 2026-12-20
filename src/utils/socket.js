@@ -1,6 +1,6 @@
-import { Server } from "socket.io";
-import { FRONTEND_DOMAIN } from "../constants/index.js";
-import { env } from "../utils/env.js";
+import { Server } from 'socket.io';
+import { FRONTEND_DOMAIN } from '../constants/index.js';
+import { env } from '../utils/env.js';
 
 let io;
 const users = {};
@@ -10,47 +10,51 @@ export const setupSocket = (server) => {
     return;
   }
 
+  const allowedOrigins = env(FRONTEND_DOMAIN)
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean);
+
   io = new Server(server, {
     cors: {
-      origin: env(FRONTEND_DOMAIN),
-      methods: ["GET", "POST"],
+      origin: allowedOrigins,
+      methods: ['GET', 'POST'],
       credentials: true,
     },
   });
 
-  console.log("✅ WebSocket server started");
+  console.log('✅ WebSocket server started');
 
-  io.on("connection", (socket) => {
-
-    socket.on("register", (userId) => {
+  io.on('connection', (socket) => {
+    socket.on('register', (userId) => {
       if (userId && !users[userId]) {
-        users[userId] = { socketId: socket.id, status: "online" };
+        users[userId] = { socketId: socket.id, status: 'online' };
 
-        io.emit("updateUserStatus", { userId, status: "online" });
+        io.emit('updateUserStatus', { userId, status: 'online' });
       }
     });
 
-    socket.on("newMessage", (message) => {
-      io.emit("newMessage", message);
+    socket.on('newMessage', (message) => {
+      io.emit('newMessage', message);
     });
 
-    socket.on("updateMessage", (updatedMessage) => {
-      io.emit("updateMessage", updatedMessage);
+    socket.on('updateMessage', (updatedMessage) => {
+      io.emit('updateMessage', updatedMessage);
     });
 
-    socket.on("deleteMessage", (id) => {
-      io.emit("deleteMessage", id);
+    socket.on('deleteMessage', (id) => {
+      io.emit('deleteMessage', id);
     });
 
-    socket.on("addNotification", (notification) => {
-      io.emit("addNotification", notification);
+    socket.on('addNotification', (notification) => {
+      io.emit('addNotification', notification);
     });
 
-    socket.on("deleteNotification", (id) => {
-      io.emit("deleteNotification", id);
+    socket.on('deleteNotification', (id) => {
+      io.emit('deleteNotification', id);
     });
 
-    socket.on("disconnect", () => {
+    socket.on('disconnect', () => {
       let disconnectedUserId = null;
 
       for (const userId in users) {
@@ -62,7 +66,10 @@ export const setupSocket = (server) => {
       }
 
       if (disconnectedUserId) {
-        io.emit("updateUserStatus", { userId: disconnectedUserId, status: "offline" });
+        io.emit('updateUserStatus', {
+          userId: disconnectedUserId,
+          status: 'offline',
+        });
       }
     });
   });
@@ -70,7 +77,7 @@ export const setupSocket = (server) => {
 
 export const sendUserStatusToClients = (userId, status) => {
   if (io && userId) {
-    io.emit("updateUserStatus", { userId, status });
+    io.emit('updateUserStatus', { userId, status });
   }
 };
 
