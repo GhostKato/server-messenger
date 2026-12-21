@@ -5,12 +5,13 @@ import { saveImage } from '../utils/saveImage.js';
 import { BASE_URL_USER_PHOTO } from '../constants/index.js';
 import { parseSortParams } from '../utils/parseSortParams.js';
 
-
 export const updateUserController = async (req, res, next) => {
-
   try {
-
     const { userId } = req.params;
+
+    if (req.user._id.toString() !== userId) {
+      throw createHttpError(403, 'Forbidden');
+    }
 
     const user = await UsersCollection.findOne({ _id: userId });
     if (!user) {
@@ -24,7 +25,6 @@ export const updateUserController = async (req, res, next) => {
     if (newPhoto) {
       photoUrl = await saveImage(newPhoto);
     } else {
-
       photoUrl = req.body.photo || user.photo || BASE_URL_USER_PHOTO;
     }
 
@@ -43,23 +43,24 @@ export const updateUserController = async (req, res, next) => {
       status: 200,
       message: 'Successfully updated the user!',
       data: {
-      user: {
-        _id: updatedUser._id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        photo: updatedUser.photo,
+        user: {
+          _id: updatedUser._id,
+          name: updatedUser.name,
+          email: updatedUser.email,
+          photo: updatedUser.photo,
+        },
       },
-    },
     });
   } catch (error) {
     console.error('Error updating user:', error);
+    if (error.status) {
+      return next(error);
+    }
     next(createHttpError(500, 'An error occurred while updating the user.'));
   }
 };
 
-
 export const getUsersController = async (req, res) => {
-
   const { sortBy, sortOrder } = parseSortParams(req.query);
   const users = await getUsers({ sortBy, sortOrder, id: req.user._id });
 
@@ -69,6 +70,3 @@ export const getUsersController = async (req, res) => {
     data: users,
   });
 };
-
-
-
